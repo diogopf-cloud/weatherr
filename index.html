@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather Image Switcher</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    p {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+    img {
+      width: 250px;
+      height: 250px;
+      object-fit: contain;
+      border-radius: 20px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>Weather Image Switcher</h1>
+  <p id="weatherText">Loading weather...</p>
+  <img id="weatherImage" src="default.png" alt="Weather condition" />
+
+  <script>
+    const apiUrl = "http://api.weatherapi.com/v1/current.json?key=6e6bd2178999453ba4d184511251609&q=Hamilton&aqi=no";
+
+    async function fetchWeather() {
+      try {
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+
+        const condition = data.current.condition.text.toLowerCase();
+        const temp = Math.round(data.current.temp_c);
+
+        document.getElementById("weatherText").textContent =
+          `${data.location.name}: ${temp}°C, ${data.current.condition.text}`;
+
+        const img = document.getElementById("weatherImage");
+
+        if (condition.includes("cloud")) img.src = "cloudy.png";
+        else if (condition.includes("rain")) img.src = "rainy.png";
+        else if (condition.includes("snow")) img.src = "snowy.png";
+        else if (condition.includes("clear") || condition.includes("sun")) img.src = "sunny.png";
+        else if (condition.includes("storm") || condition.includes("thunder")) img.src = "storm.png";
+        else img.src = "default.png";
+      } catch (err) {
+        console.error("Error fetching weather:", err);
+        document.getElementById("weatherText").textContent = "Could not load weather.";
+      }
+    }
+
+    fetchWeather();
+  </script>
+</body>
+</html>
